@@ -1,0 +1,141 @@
+<Window x:Class="LiveRomaji.MainWindow"
+        Icon="app.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="LiveRomaji"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanResize" ShowInTaskbar="True"
+        MinWidth="560" MinHeight="420" Width="780" Height="560"
+        WindowStartupLocation="Manual"
+        FontFamily="Segoe UI" FontSize="13"
+        Loaded="OnLoaded" Closed="OnClosed" PreviewKeyDown="OnKey"
+        SizeChanged="OnBounds" LocationChanged="OnBounds">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Border CornerRadius="12" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+        <DockPanel LastChildFill="True">
+
+            <!-- title bar: Background must be non-null to be draggable -->
+            <Border DockPanel.Dock="Top" Height="42" Background="Transparent" MouseLeftButtonDown="OnTitleDrag">
+                <DockPanel Margin="14,0,8,0" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource Accent}" Margin="0,1,9,0"/>
+                        <TextBlock Text="LiveRomaji" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                        <TextBlock Text="ja → en" Foreground="{StaticResource Faint}" FontSize="11" Margin="8,1,0,0"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource GlyphBtn}" Content="&#xE921;" Click="OnMin"/>
+                        <Button Style="{StaticResource GlyphBtn}" Content="&#xE8BB;" Click="OnClose"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border DockPanel.Dock="Top" Margin="12,0,12,8" Padding="14,12" CornerRadius="10"
+                    Background="{StaticResource Surface}">
+                <StackPanel>
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,22,8">
+                            <TextBlock Text="CAPTIONS" FontSize="9.5" Foreground="{StaticResource Faint}" Margin="0,0,0,6"/>
+                            <Button x:Name="CaptionsBtn" Style="{StaticResource TextBtn}" Content="Hide" Click="OnCaptionsToggle" Width="64"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,22,8">
+                            <TextBlock Text="OVERLAY" FontSize="9.5" Foreground="{StaticResource Faint}" Margin="0,0,0,6"/>
+                            <ToggleButton x:Name="OverlaySwitch" Style="{StaticResource Switch}" IsChecked="True" Click="OnOverlayToggle"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,22,8">
+                            <TextBlock Text="ROMAJI" FontSize="9.5" Foreground="{StaticResource Faint}" Margin="0,0,0,6"/>
+                            <ToggleButton x:Name="RomajiSwitch" Style="{StaticResource Switch}" IsChecked="True" Click="OnRomajiToggle"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,22,8">
+                            <TextBlock Text="MIC" FontSize="9.5" Foreground="{StaticResource Faint}" Margin="0,0,0,6"/>
+                            <ToggleButton x:Name="MicSwitch" Style="{StaticResource Switch}" IsChecked="False" Click="OnMicToggle"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,22,8">
+                            <TextBlock Text="PAUSE" FontSize="9.5" Foreground="{StaticResource Faint}" Margin="0,0,0,6"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="PauseBtn" Style="{StaticResource GlyphBtn}" Content="&#xE769;" Click="OnPause"
+                                        ToolTip="Pause / resume (Space)"/>
+                                <TextBlock x:Name="BufferBadge" Foreground="{StaticResource Warn}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="4,0,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="CLEAR" FontSize="9.5" Foreground="{StaticResource Faint}" Margin="0,0,0,6"/>
+                            <Button Style="{StaticResource GlyphBtn}" Content="&#xE74D;" Click="OnClear" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="24"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock x:Name="DarkLabel" Text="DARK 88" FontSize="9.5" Foreground="{StaticResource Faint}" Margin="0,0,0,4"/>
+                            <Slider x:Name="DarkSlider" Style="{StaticResource DarkSlider}" Minimum="15" Maximum="100" Value="88" ValueChanged="OnDark"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock x:Name="SizeLabel" Text="SIZE 16" FontSize="9.5" Foreground="{StaticResource Faint}" Margin="0,0,0,4"/>
+                            <Slider x:Name="SizeSlider" Style="{StaticResource DarkSlider}" Minimum="12" Maximum="28" Value="16" ValueChanged="OnSize"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border DockPanel.Dock="Top" Margin="12,0,12,6">
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button Style="{StaticResource GlyphBtn}" Content="&#xE76B;" Click="OnPrev" ToolTip="Newer page"/>
+                        <TextBlock x:Name="PageLabel" Text="1/1" Foreground="{StaticResource Dim}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" Margin="4,0"/>
+                        <Button Style="{StaticResource GlyphBtn}" Content="&#xE76C;" Click="OnNext" ToolTip="Older page"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Grid Width="170" Margin="0,0,8,0">
+                            <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" TextChanged="OnSearch"/>
+                            <TextBlock x:Name="SearchHint" Text="Search" Foreground="{StaticResource Faint}" FontSize="12"
+                                       Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                        <TextBlock x:Name="RowsLabel" Text="0" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <Button x:Name="PageSizeBtn" Style="{StaticResource TextBtn}" Content="25/page" Click="OnPageSize"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border DockPanel.Dock="Bottom" Height="26" Margin="12,0,12,8">
+                <DockPanel LastChildFill="False">
+                    <TextBlock x:Name="StatusText" DockPanel.Dock="Left" Text="starting…" Foreground="{StaticResource Faint}" FontSize="11" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="EngineText" DockPanel.Dock="Right" Text="" Foreground="{StaticResource Faint}" FontSize="11" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+
+            <Grid Margin="12,0,12,4">
+                <DataGrid x:Name="Grid" Style="{StaticResource DarkGrid}" FontSize="13.5"
+                          ColumnHeaderStyle="{StaticResource GridHeader}" CellStyle="{StaticResource GridCell}"
+                          RowStyle="{StaticResource GridRow}" ScrollViewer.ScrollChanged="OnScroll">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="TIME" Binding="{Binding TimeText}" Width="66" ElementStyle="{StaticResource CellText}"/>
+                        <DataGridTemplateColumn x:Name="LeftCol" Header="ROMAJI" Width="44*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Style="{StaticResource CellBox}" Text="{Binding Left, Mode=OneWay}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn x:Name="EnCol" Header="ENGLISH" Width="56*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Style="{StaticResource CellBoxEn}" Text="{Binding English, Mode=OneWay}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="Empty" Text="Play Japanese audio — rows appear here." Foreground="{StaticResource Faint}"
+                           FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Window>

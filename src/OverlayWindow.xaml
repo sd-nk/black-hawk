@@ -1,0 +1,97 @@
+<Window x:Class="LiveRomaji.OverlayWindow"
+        Icon="app.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="LiveRomaji Overlay"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanResize" Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+        MinWidth="380" MinHeight="150" Width="720" Height="300"
+        WindowStartupLocation="Manual"
+        FontFamily="Segoe UI"
+        SizeChanged="OnBounds" LocationChanged="OnBounds" Closing="OnClosing">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="TinyBtn" TargetType="Button" BasedOn="{StaticResource GlyphBtn}">
+            <Setter Property="Width" Value="24"/><Setter Property="Height" Value="20"/>
+            <Setter Property="FontSize" Value="10.5"/><Setter Property="Margin" Value="1,0"/>
+            <Setter Property="Foreground" Value="#BBFFFFFF"/>
+        </Style>
+        <Style x:Key="TinyToggle" TargetType="ToggleButton">
+            <Setter Property="Width" Value="28"/><Setter Property="Height" Value="20"/>
+            <Setter Property="FontSize" Value="10.5"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/><Setter Property="Foreground" Value="#BBFFFFFF"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Root" CornerRadius="10" Background="#E0000000" BorderBrush="#26FFFFFF" BorderThickness="1">
+        <DockPanel LastChildFill="True">
+            <Border x:Name="Grip" DockPanel.Dock="Top" Height="26" Background="#14FFFFFF"
+                    CornerRadius="10,10,0,0" MouseLeftButtonDown="OnGripDrag" Cursor="SizeAll">
+                <DockPanel Margin="8,0,6,0" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="LiveDot" Width="6" Height="6" Fill="#E5484D" Margin="0,0,6,0"/>
+                        <TextBlock Text="⋮⋮" Foreground="#55FFFFFF" FontSize="10" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource TinyBtn}" Content="&#xE76B;" Click="OnPrevPage" ToolTip="Newer page"/>
+                        <TextBlock x:Name="PageLabel" Text="1/1" Foreground="#AAFFFFFF" FontSize="10"
+                                   VerticalAlignment="Center" MinWidth="30" TextAlignment="Center" Margin="2,0"/>
+                        <Button Style="{StaticResource TinyBtn}" Content="&#xE76C;" Click="OnNextPage" ToolTip="Older page"/>
+                        <ToggleButton x:Name="RomajiBtn" Style="{StaticResource TinyToggle}" Content="Aa"
+                                      Click="OnRomajiClick" ToolTip="Romaji on / off" Margin="3,0,1,0"/>
+                        <Button x:Name="PauseBtn" Style="{StaticResource TinyBtn}" Content="&#xE769;" Click="OnPauseClick" ToolTip="Pause"/>
+                        <TextBlock x:Name="BufferBadge" Foreground="#E5A54D" FontSize="10" VerticalAlignment="Center"
+                                   Margin="2,0,2,0" Visibility="Collapsed"/>
+                        <Button Style="{StaticResource TinyBtn}" Content="&#xE74D;" Click="OnClearClick" ToolTip="Clear logs"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Grid Margin="6,2,6,6">
+                <DataGrid x:Name="Grid" Style="{StaticResource DarkGrid}" FontSize="16"
+                          ColumnHeaderStyle="{StaticResource GridHeader}" CellStyle="{StaticResource GridCell}"
+                          RowStyle="{StaticResource GridRow}" ScrollViewer.ScrollChanged="OnScroll">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn x:Name="LeftCol" Header="ROMAJI" Width="44*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Style="{StaticResource CellBox}" Text="{Binding Left, Mode=OneWay}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn x:Name="EnCol" Header="ENGLISH" Width="56*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Style="{StaticResource CellBoxEn}" Text="{Binding English, Mode=OneWay}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="Empty" Text="listening…" Foreground="#66FFFFFF" FontSize="12"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Window>
